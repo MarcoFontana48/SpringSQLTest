@@ -19,6 +19,6 @@ class AccessingDataMysqlApplicationTests {
 
 	@Test
 	void contextLoads() {
+        System.out.println("MySQL Container URL: " + mySQLContainer.getJdbcUrl());
 	}
-
 }
