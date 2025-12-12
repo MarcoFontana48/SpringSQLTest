@@ -1,6 +1,7 @@
 package com.example.accessingdatamysql;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,17 +17,20 @@ public class MainController {
 	private UserRepository userRepository;
 
 	@PostMapping(path="/add") // Map ONLY POST Requests
-	public @ResponseBody String addNewUser (@RequestParam String name
-			, @RequestParam String email) {
+	public @ResponseBody String addNewUser (@RequestParam String name, @RequestParam String email) {
 		// @ResponseBody means the returned String is the response, not a view name
 		// @RequestParam means it is a parameter from the GET or POST request
-
-		User n = new User();
-		n.setName(name);
-		n.setEmail(email);
-		userRepository.save(n);
-		return "Saved";
-	}
+        
+        try {
+            User n = new User();
+            n.setName(name);
+            n.setEmail(email);
+            userRepository.save(n);
+            return "Saved";
+        } catch (DataIntegrityViolationException e) {
+            return "User with this email already exists";
+        }
+    }
 
 	@GetMapping(path="/all")
 	public @ResponseBody Iterable<User> getAllUsers() {
